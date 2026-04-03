@@ -85,6 +85,22 @@ def _get_key(name: str) -> str:
     return ""
 
 
+def _get_setting(name: str, default: str = "") -> str:
+    """Resolve a non-secret setting from env first, then config.json, then default."""
+    val = os.environ.get(name)
+    if val:
+        return val
+    if CONFIG_FILE.exists():
+        try:
+            cfg = json.loads(CONFIG_FILE.read_text())
+            val = cfg.get(name)
+            if val:
+                return str(val)
+        except Exception:
+            pass
+    return default
+
+
 def get_anthropic_key() -> str:
     return _get_key("ANTHROPIC_API_KEY")
 
@@ -208,6 +224,16 @@ def get_elevenlabs_key() -> str:
 
 def get_gemini_key() -> str:
     return _get_key("GEMINI_API_KEY")
+
+
+def get_gemini_text_model() -> str:
+    """Gemini text model tuned for quality per dollar."""
+    return _get_setting("GEMINI_TEXT_MODEL", "gemini-2.5-flash")
+
+
+def get_gemini_image_model() -> str:
+    """Gemini image model used for b-roll and thumbnails."""
+    return _get_setting("GEMINI_IMAGE_MODEL", "gemini-2.0-flash-exp-image-generation")
 
 
 def get_youtube_token_path() -> Path:

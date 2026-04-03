@@ -142,6 +142,7 @@ Note: `--topic` is the preferred flag. `--news` still works as a backward-compat
 ### Full pipeline (topic to published Short)
 ```bash
 python -m verticals run --topic "headline" --niche tech
+python -m verticals run --topic "headline" --niche tech --preset affordable
 python -m verticals run --topic "headline" --niche cooking --provider ollama
 python -m verticals run --discover --niche gaming --auto-pick
 ```
@@ -158,6 +159,7 @@ python -m verticals topics --niche tech --limit 20
 ```
 --topic TEXT         Topic/headline to turn into a Short (preferred)
 --news TEXT          Backward-compatible alias for --topic
+--preset affordable  Opinionated low-cost default: Gemini + Edge TTS
 --niche NAME         Niche profile (default: general)
 --provider NAME      LLM provider: claude, gemini, openai, ollama
 --voice NAME         TTS provider: edge, elevenlabs, say
@@ -206,20 +208,42 @@ python -m verticals topics --niche tech --limit 20
 | **Instagram Reels** | v3.1 | Coming soon |
 | **X (Twitter)** | v3.1 | Coming soon |
 
+## Affordable Mode (best quality per dollar)
+
+If you have Gemini access, this is the sweet spot:
+
+```bash
+python -m verticals run \
+  --topic "your topic" \
+  --niche tech \
+  --preset affordable
+```
+
+That preset currently means:
+- Gemini for script generation
+- Edge TTS for free voiceover
+- Gemini image generation for visuals/thumbnails
+
+By default the text model is `gemini-2.5-flash`, which is a strong quality-per-dollar choice. You can override models with:
+
+```bash
+export GEMINI_TEXT_MODEL=gemini-2.5-pro
+export GEMINI_IMAGE_MODEL=gemini-2.0-flash-exp-image-generation
+```
+
 ## $0.00 Mode (completely free)
 
-Yes, you can run this with zero API spend:
+If you want the absolute cheapest path possible:
 
 ```bash
 python -m verticals run \
   --topic "your topic" \
   --niche tech \
   --provider ollama \
-  --voice edge \
-  --visuals pexels
+  --voice edge
 ```
 
-Uses Ollama (local LLM), Edge TTS (free Microsoft voices), and Pexels (free stock footage). This is the cheapest path and a good starting point if you care more about cost discipline than absolute polish. Expect lower quality than a paid Claude/Gemini/ElevenLabs stack, but still good enough for testing niches and iterating fast.
+Uses Ollama (local LLM) and Edge TTS (free Microsoft voices). This is the cheapest path and a good starting point if you care more about cost discipline than absolute polish. Expect lower quality than the Gemini affordable preset, but it is useful for testing niches and iterating fast.
 
 ## Configuration
 
@@ -228,7 +252,9 @@ All keys stored in `~/.verticals/config.json` with 0600 permissions:
 | Variable | Required | Used By |
 |----------|----------|---------|
 | `ANTHROPIC_API_KEY` | If using Claude | Script generation |
-| `GEMINI_API_KEY` | If using Gemini visuals/LLM | B roll + thumbnails |
+| `GEMINI_API_KEY` | If using Gemini visuals/LLM | Script generation + b-roll + thumbnails |
+| `GEMINI_TEXT_MODEL` | Optional | Override Gemini text model (default: `gemini-2.5-flash`) |
+| `GEMINI_IMAGE_MODEL` | Optional | Override Gemini image model |
 | `OPENAI_API_KEY` | If using GPT | Script generation |
 | `ELEVENLABS_API_KEY` | If using ElevenLabs | Premium voiceover |
 | `REPLICATE_API_TOKEN` | If using Replicate | B roll images |

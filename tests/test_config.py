@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
-from verticals.config import _get_key, extract_keywords, load_config
+from verticals.config import _get_key, _get_setting, extract_keywords, load_config, get_gemini_text_model, get_gemini_image_model
 
 
 class TestGetKey:
@@ -25,6 +25,38 @@ class TestGetKey:
         with patch.dict(os.environ, {}, clear=True):
             result = _get_key("MY_KEY")
             assert result == "from_config"
+
+
+class TestGetSetting:
+    def test_env_var_priority(self):
+        with patch.dict(os.environ, {"GEMINI_TEXT_MODEL": "gemini-2.5-pro"}):
+            assert _get_setting("GEMINI_TEXT_MODEL", "fallback") == "gemini-2.5-pro"
+
+    @patch("verticals.config.CONFIG_FILE")
+    def test_reads_from_config(self, mock_path):
+        mock_path.exists.return_value = True
+        mock_path.read_text.return_value = json.dumps({"GEMINI_IMAGE_MODEL": "imagen-x"})
+
+        with patch.dict(os.environ, {}, clear=True):
+            assert _get_setting("GEMINI_IMAGE_MODEL", "fallback") == "imagen-x"
+
+    def test_returns_default_for_missing(self):
+        with patch.dict(os.environ, {}, clear=True):
+            assert _get_setting("MISSING_SETTING", "fallback") == "fallback"
+
+
+class TestGeminiModelDefaults:
+    @patch("verticals.config.CONFIG_FILE")
+    def test_text_model_default(self, mock_path):
+        mock_path.exists.return_value = False
+        with patch.dict(os.environ, {}, clear=True):
+            assert get_gemini_text_model() == "gemini-2.5-flash"
+
+    @patch("verticals.config.CONFIG_FILE")
+    def test_image_model_default(self, mock_path):
+        mock_path.exists.return_value = False
+        with patch.dict(os.environ, {}, clear=True):
+            assert get_gemini_image_model() == "gemini-2.0-flash-exp-image-generation"
 
 
 class TestExtractKeywords:

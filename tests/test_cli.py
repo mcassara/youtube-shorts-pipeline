@@ -29,6 +29,26 @@ class TestCLITopicAlias:
         assert args.topic == "Finance story"
 
     @patch.object(Path, "exists", return_value=True)
+    @patch("verticals.__main__.cmd_run")
+    def test_affordable_preset_sets_gemini_and_edge(self, mock_cmd_run, _mock_path_exists):
+        with patch.object(sys, "argv", ["verticals", "run", "--topic", "AI headline", "--preset", "affordable", "--dry-run"]):
+            main()
+
+        args = mock_cmd_run.call_args[0][0]
+        assert args.provider == "gemini"
+        assert args.voice == "edge"
+
+    @patch.object(Path, "exists", return_value=True)
+    @patch("verticals.__main__.cmd_run")
+    def test_affordable_preset_respects_explicit_overrides(self, mock_cmd_run, _mock_path_exists):
+        with patch.object(sys, "argv", ["verticals", "run", "--topic", "AI headline", "--preset", "affordable", "--provider", "openai", "--voice", "elevenlabs", "--dry-run"]):
+            main()
+
+        args = mock_cmd_run.call_args[0][0]
+        assert args.provider == "openai"
+        assert args.voice == "elevenlabs"
+
+    @patch.object(Path, "exists", return_value=True)
     def test_run_requires_topic_or_discover(self, _mock_path_exists, capsys):
         with patch.object(sys, "argv", ["verticals", "run"]):
             try:

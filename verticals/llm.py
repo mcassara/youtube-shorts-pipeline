@@ -12,6 +12,7 @@ from .config import (
     get_anthropic_key,
     get_claude_backend,
     get_gemini_key,
+    get_gemini_text_model,
     call_claude_cli,
 )
 from .log import log
@@ -121,9 +122,10 @@ def _call_gemini(prompt: str, max_tokens: int) -> str:
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY not set")
 
+    model = get_gemini_text_model()
     url = (
         "https://generativelanguage.googleapis.com/v1beta"
-        "/models/gemini-2.0-flash:generateContent"
+        f"/models/{model}:generateContent"
     )
     body = {
         "contents": [{"parts": [{"text": prompt}]}],

@@ -6,7 +6,7 @@ from pathlib import Path
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
-from .config import get_gemini_key
+from .config import get_gemini_image_model, get_gemini_key
 from .log import log
 from .retry import with_retry
 
@@ -17,9 +17,10 @@ THUMB_HEIGHT = 720
 @with_retry(max_retries=3, base_delay=2.0)
 def _generate_thumb_image(prompt: str, output_path: Path, api_key: str):
     """Generate a 16:9 thumbnail via Gemini native image generation."""
+    model = get_gemini_image_model()
     url = (
         "https://generativelanguage.googleapis.com/v1beta"
-        "/models/gemini-2.0-flash-exp-image-generation:generateContent"
+        f"/models/{model}:generateContent"
     )
     body = {
         "contents": [{"parts": [{"text": f"Generate a 16:9 landscape image: {prompt}"}]}],

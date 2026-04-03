@@ -304,6 +304,7 @@ def main():
     p_draft.add_argument("--niche", default="general", help=niche_help)
     p_draft.add_argument("--platform", default="shorts", choices=["shorts", "reels", "tiktok", "all"])
     p_draft.add_argument("--provider", default=None, help="LLM: claude, gemini, openai, ollama")
+    p_draft.add_argument("--preset", choices=["affordable"], default=None, help="Apply opinionated defaults. affordable = Gemini + Edge TTS")
     p_draft.add_argument("--discover", action="store_true", help="Use topic engine")
     p_draft.add_argument("--auto-pick", action="store_true", help="Let LLM pick the best topic")
     p_draft.add_argument("--dry-run", action="store_true", help="Draft only")
@@ -329,6 +330,7 @@ def main():
     p_run.add_argument("--niche", default="general", help=niche_help)
     p_run.add_argument("--platform", default="shorts", choices=["shorts", "reels", "tiktok", "all"])
     p_run.add_argument("--provider", default=None, help="LLM: claude, gemini, openai, ollama")
+    p_run.add_argument("--preset", choices=["affordable"], default=None, help="Apply opinionated defaults. affordable = Gemini + Edge TTS")
     p_run.add_argument("--voice", default=None, help="TTS: edge, elevenlabs, say")
     p_run.add_argument("--lang", default="en", choices=["en", "hi", "es", "pt", "de", "fr", "ja", "ko"])
     p_run.add_argument("--dry-run", action="store_true")
@@ -348,6 +350,12 @@ def main():
 
     if hasattr(args, "topic") and getattr(args, "topic", None) and not getattr(args, "news", None):
         args.news = args.topic
+
+    if getattr(args, "preset", None) == "affordable":
+        if hasattr(args, "provider") and not getattr(args, "provider", None):
+            args.provider = "gemini"
+        if hasattr(args, "voice") and not getattr(args, "voice", None):
+            args.voice = "edge"
 
     if args.verbose:
         set_verbose(True)
