@@ -298,7 +298,8 @@ def main():
 
     # draft
     p_draft = sub.add_parser("draft", help="Generate script + metadata")
-    p_draft.add_argument("--news", required=False, help="Topic/news headline")
+    p_draft.add_argument("--news", required=False, help="Topic/news headline (legacy alias: --topic)")
+    p_draft.add_argument("--topic", dest="topic", required=False, help="Topic/headline to turn into a Short")
     p_draft.add_argument("--context", default="", help="Channel context")
     p_draft.add_argument("--niche", default="general", help=niche_help)
     p_draft.add_argument("--platform", default="shorts", choices=["shorts", "reels", "tiktok", "all"])
@@ -323,7 +324,8 @@ def main():
 
     # run (full pipeline)
     p_run = sub.add_parser("run", help="Full pipeline: draft -> produce -> upload")
-    p_run.add_argument("--news", required=False, help="Topic/news headline")
+    p_run.add_argument("--news", required=False, help="Topic/news headline (legacy alias: --topic)")
+    p_run.add_argument("--topic", dest="topic", required=False, help="Topic/headline to turn into a Short")
     p_run.add_argument("--niche", default="general", help=niche_help)
     p_run.add_argument("--platform", default="shorts", choices=["shorts", "reels", "tiktok", "all"])
     p_run.add_argument("--provider", default=None, help="LLM: claude, gemini, openai, ollama")
@@ -344,6 +346,9 @@ def main():
 
     args = parser.parse_args()
 
+    if hasattr(args, "topic") and getattr(args, "topic", None) and not getattr(args, "news", None):
+        args.news = args.topic
+
     if args.verbose:
         set_verbose(True)
 
@@ -363,7 +368,7 @@ def main():
         engine = TopicEngine(niche=niche)
         candidates = engine.discover(limit=15)
         if not candidates:
-            print("  No trending topics found. Use --news instead.")
+            print("  No trending topics found. Use --topic/--news instead.")
             sys.exit(1)
 
         if getattr(args, "auto_pick", False):
@@ -379,7 +384,7 @@ def main():
             else:
                 args.news = choice
     elif args.cmd in ("draft", "run") and not getattr(args, "news", None):
-        print("  Error: --news or --discover required")
+        print("  Error: --topic/--news or --discover required")
         sys.exit(1)
 
     if args.cmd == "draft":

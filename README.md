@@ -122,31 +122,20 @@ thumbnail:
 
 ## Quickstart
 
-### Option A: Google Colab (zero install)
+This repo currently ships the CLI pipeline. The README examples below are aligned to the files in this repository today.
 
-Open the [Colab notebook](link), paste your API keys, pick a niche, enter a topic, click Run. Done.
-
-### Option B: Web UI (Gradio)
+### CLI (developers)
 
 ```bash
-git clone https://github.com/rushindrasinha/verticals.git
-cd verticals
-pip install -r requirements.txt
-python -m verticals ui
-```
-
-Opens a browser UI at `localhost:7860`. Pick a niche, enter a topic, click Generate. Preview the draft before producing.
-
-### Option C: CLI (developers)
-
-```bash
-git clone https://github.com/rushindrasinha/verticals.git
-cd verticals
+git clone https://github.com/rushindrasinha/youtube-shorts-pipeline.git
+cd youtube-shorts-pipeline
 pip install -r requirements.txt
 
 # First run triggers setup wizard (API keys)
 python -m verticals run --topic "your topic" --niche tech
 ```
+
+Note: `--topic` is the preferred flag. `--news` still works as a backward-compatible alias.
 
 ## CLI Commands
 
@@ -167,11 +156,11 @@ python -m verticals topics --niche tech --limit 20
 
 ### Useful flags
 ```
+--topic TEXT         Topic/headline to turn into a Short (preferred)
+--news TEXT          Backward-compatible alias for --topic
 --niche NAME         Niche profile (default: general)
---provider NAME      LLM provider: claude, gemini, openai, ollama (default: claude)
---voice NAME         TTS provider: edge, elevenlabs, kokoro, say (default: edge)
---visuals NAME       Image provider: gemini, replicate, pexels, comfyui (default: gemini)
---platform NAME      Upload target: youtube, tiktok, reels, x (default: youtube)
+--provider NAME      LLM provider: claude, gemini, openai, ollama
+--voice NAME         TTS provider: edge, elevenlabs, say
 --lang CODE          Language: en, hi, es, pt, de, fr, ja, ko (default: en)
 --dry-run            Draft only, skip produce and upload
 --force              Redo all stages even if completed
@@ -230,7 +219,7 @@ python -m verticals run \
   --visuals pexels
 ```
 
-Uses Ollama (local LLM), Edge TTS (free Microsoft voices), and Pexels (free stock footage). You need a machine that can run a 7B+ parameter model and a free Pexels API key. Quality is lower than the full API stack but it works.
+Uses Ollama (local LLM), Edge TTS (free Microsoft voices), and Pexels (free stock footage). This is the cheapest path and a good starting point if you care more about cost discipline than absolute polish. Expect lower quality than a paid Claude/Gemini/ElevenLabs stack, but still good enough for testing niches and iterating fast.
 
 ## Configuration
 
@@ -286,58 +275,33 @@ discovery:
 ## Project Structure
 
 ```
-verticals/
+youtube-shorts-pipeline/
 ├── verticals/
-│   ├── __main__.py            # CLI + Gradio UI entry point
+│   ├── __main__.py            # CLI entry point
 │   ├── config.py              # Keys, paths, setup wizard
 │   ├── niche.py               # Niche profile loader
-│   ├── providers/
-│   │   ├── llm.py             # Claude / Gemini / GPT / Ollama
-│   │   ├── tts.py             # ElevenLabs / Edge / Kokoro / say
-│   │   ├── image.py           # Gemini / Replicate / Pexels / ComfyUI
-│   │   └── upload.py          # YouTube / TikTok / Reels / X
-│   ├── stages/
-│   │   ├── research.py        # DuckDuckGo + web scraping
-│   │   ├── draft.py           # Script generation with niche intelligence
-│   │   ├── broll.py           # Image generation + Ken Burns
-│   │   ├── voiceover.py       # TTS with niche voice config
-│   │   ├── captions.py        # Whisper + ASS/SRT
-│   │   ├── music.py           # Track selection + ducking
-│   │   ├── assemble.py        # ffmpeg final assembly
-│   │   └── thumbnail.py       # Thumbnail generation + text overlay
-│   ├── topics/                # Multi source topic engine
+│   ├── llm.py                 # Claude / Gemini / GPT / Ollama routing
+│   ├── draft.py               # Script generation with niche intelligence
+│   ├── research.py            # DuckDuckGo + web scraping
+│   ├── broll.py               # Visual generation
+│   ├── tts.py                 # Voice generation
+│   ├── captions.py            # Whisper + ASS/SRT
+│   ├── music.py               # Track selection + ducking
+│   ├── assemble.py            # ffmpeg final assembly
+│   ├── thumbnail.py           # Thumbnail generation
+│   ├── upload.py              # YouTube upload
 │   ├── state.py               # Resume capability
 │   ├── retry.py               # Exponential backoff
-│   └── log.py                 # Structured logging
-├── niches/                    # 15 built in niche profiles
-│   ├── tech.yaml
-│   ├── gaming.yaml
-│   ├── finance.yaml
-│   ├── fitness.yaml
-│   ├── cooking.yaml
-│   ├── travel.yaml
-│   ├── true_crime.yaml
-│   ├── science.yaml
-│   ├── politics.yaml
-│   ├── entertainment.yaml
-│   ├── sports.yaml
-│   ├── fashion.yaml
-│   ├── education.yaml
-│   ├── motivation.yaml
-│   ├── comedy.yaml
-│   └── general.yaml           # Default fallback
-├── music/                     # Bundled royalty free tracks
-├── ui/                        # Gradio web interface
+│   ├── log.py                 # Structured logging
+│   └── topics/                # Multi-source topic engine
+├── niches/                    # Built-in niche profiles
 ├── tests/
-├── notebooks/
-│   └── verticals_colab.ipynb   # Google Colab notebook
-├── docker-compose.yml
-├── Dockerfile
 ├── scripts/
 │   └── setup_youtube_oauth.py
 ├── references/
 │   ├── setup.md
 │   └── troubleshooting.md
+├── docs/plans/                # Improvement plans
 ├── pyproject.toml
 └── requirements.txt
 ```
@@ -347,13 +311,6 @@ verticals/
 ```bash
 pip install pytest pytest-mock
 python -m pytest tests/ -v
-```
-
-## Docker
-
-```bash
-docker compose up --build
-# Opens web UI at localhost:7860
 ```
 
 ## Security
@@ -370,8 +327,8 @@ All security measures from v2 carry forward, plus:
 
 ## Roadmap
 
-**v3.0** (this release)
-  Niche intelligence, multi provider LLM/TTS/image, Gradio UI, Colab notebook, Edge TTS default, Pexels stock footage, Docker support
+**v3.0** (current codebase)
+  Niche intelligence, multi-provider LLM/TTS support, Edge TTS default, Pexels stock footage, topic discovery, and YouTube upload
 
 **v3.1** (planned)
   TikTok/Instagram/X upload, multi language niche profiles, A/B script variants (generate 2, pick better), scheduled batch production
